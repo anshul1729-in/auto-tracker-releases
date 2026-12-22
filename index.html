@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoTracker — Download for Android</title>
+  <meta name="description" content="Download AutoTracker for Android. Track daily earnings, CNG/fuel mileage, fixed costs, and true net profit offline." />
+  <style>
+    :root {
+      --canvas: #F6F6F3;
+      --surface: #FFFFFF;
+      --muted-surface: #ECECE6;
+      --ink: #14171A;
+      --ink-2: #5E666E;
+      --hairline: #E6E6E0;
+      --green: #0D7A53;
+      --green-soft: #E5F3ED;
+      --yellow: #F5B700;
+      --on-yellow: #1A1608;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 20px 48px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 36px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.2px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--green);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .lang-pill {
+      display: flex;
+      background: var(--muted-surface);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    h1 {
+      font-size: 32px;
+      line-height: 1.15;
+      letter-spacing: -0.8px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .subtitle {
+      font-size: 15.5px;
+      color: var(--ink-2);
+      max-width: 390px;
+      margin: 0 auto 24px;
+    }
+    .dl-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      background: var(--green);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 16.5px;
+      font-weight: 700;
+      padding: 16px 24px;
+      border-radius: 999px;
+      transition: transform 0.12s ease, filter 0.12s ease;
+      box-shadow: 0 6px 18px rgba(13, 122, 83, 0.22);
+    }
+    .dl-btn:active { transform: scale(0.985); }
+    .dl-btn:hover { filter: brightness(0.95); }
+    .meta {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .alt-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin-top: 16px;
+    }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+    }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+    }
+    .step + .step { border-top: 1px solid var(--hairline); }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--yellow);
+      color: var(--on-yellow);
+      font-size: 13px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-text strong { display: block; font-size: 14.5px; }
+    .step-text span { font-size: 13px; color: var(--ink-2); }
+    .feat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .feat {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .feat strong { display: block; font-size: 14px; margin-bottom: 3px; }
+    .feat span { font-size: 12.5px; color: var(--ink-2); line-height: 1.35; display: block; }
+    .notes {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      white-space: pre-line;
+    }
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12.5C5 7.8 8 5.5 12 5.5C16 5.5 19 7.8 19 12.5V16.5H5V12.5Z" fill="#F5B700"/>
+            <path d="M7.5 9.8C7.5 8.5 9.2 7.8 12 7.8C14.8 7.8 16.5 8.5 16.5 9.8V12.4H7.5V9.8Z" fill="#14171A"/>
+            <circle cx="12" cy="14.5" r="1.3" fill="#FFFFFF"/>
+            <circle cx="7.8" cy="18" r="2" fill="#14171A"/>
+            <circle cx="16.2" cy="18" r="2" fill="#14171A"/>
+          </svg>
+        </div>
+        <span>AutoTracker</span>
+      </div>
+      <div class="lang-pill" role="tablist" aria-label="Language">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        <button class="lang-btn" data-lang="hg">Hinglish</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        <span id="version-badge">Android · v1.0.0</span>
+      </div>
+      <h1 id="headline">Know your real auto profit every day.</h1>
+      <p class="subtitle" id="subtitle">Track rides, CNG/fuel mileage, EMI or bhada, and expenses offline — your data stays privately on your phone.</p>
+
+      <a id="download-btn" class="dl-btn" href="https://github.com/anshul1729-in/auto-tracker-releases/releases/download/v1.0.0/app-arm64-v8a-release.apk">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/>
+        </svg>
+        <span id="btn-label">Download APK</span>
+      </a>
+      <div class="meta" id="download-meta">Android 8.0+ · 13.7 MB · Free &amp; Offline</div>
+      <a id="alt-link" class="alt-link" href="https://github.com/anshul1729-in/auto-tracker-releases/releases/latest">Older 32-bit phone or other file?</a>
+    </section>
+
+    <div class="card">
+      <div class="card-title" id="how-title">How to install</div>
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <strong id="s1-t">Tap Download APK</strong>
+          <span id="s1-d">Saves directly to your phone Downloads folder.</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <strong id="s2-t">Open the downloaded file</strong>
+          <span id="s2-d">If asked, allow your browser to install apps.</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <strong id="s3-t">Tap Install &amp; start tracking</strong>
+          <span id="s3-d">Future updates install right inside My Auto → App updates.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="feat-grid">
+      <div class="feat"><strong id="f1-t">True Profit</strong><span id="f1-d">Includes fuel, EMI, bhada, permits &amp; repairs.</span></div>
+      <div class="feat"><strong id="f2-t">Slip &amp; Meter Scan</strong><span id="f2-d">Reads photos offline, then deletes them instantly.</span></div>
+      <div class="feat"><strong id="f3-t">100% Private</strong><span id="f3-d">No login or server. Stored locally on device.</span></div>
+      <div class="feat"><strong id="f4-t">EN · हिन्दी · Hinglish</strong><span id="f4-d">Switch language anytime in one tap.</span></div>
+    </div>
+
+    <div class="card" id="notes-card" style="display:none;">
+      <div class="card-title" id="notes-title">What's new</div>
+      <div class="notes" id="release-notes"></div>
+    </div>
+
+    <footer id="footer-note">AutoTracker for Android · Official APK Download</footer>
+  </div>
+
+  <script>
+    const COPY = {
+      en: {
+        headline: "Know your real auto profit every day.",
+        subtitle: "Track rides, CNG/fuel mileage, EMI or bhada, and expenses offline — your data stays privately on your phone.",
+        btn: "Download APK",
+        meta: (sz) => `Android 8.0+ · ${sz} · Free & Offline`,
+        alt: "Older 32-bit phone or other file?",
+        how: "How to install",
+        s1t: "Tap Download APK", s1d: "Saves directly to your phone Downloads folder.",
+        s2t: "Open the downloaded file", s2d: "If asked, allow your browser to install apps.",
+        s3t: "Tap Install & start tracking", s3d: "Future updates install right inside My Auto → App updates.",
+        f1t: "True Profit", f1d: "Includes fuel, EMI, bhada, permits & repairs.",
+        f2t: "Slip & Meter Scan", f2d: "Reads photos offline, then deletes them instantly.",
+        f3t: "100% Private", f3d: "No login or server. Stored locally on device.",
+        f4t: "EN · हिन्दी · Hinglish", f4d: "Switch language anytime in one tap.",
+        notesTitle: "What's new",
+        footer: "AutoTracker for Android · Official APK Download",
+      },
+      hi: {
+        headline: "रोज़ का असली ऑटो मुनाफ़ा जानें।",
+        subtitle: "सवारी, CNG/ईंधन माइलेज, EMI या भाड़ा और खर्च ऑफ़लाइन ट्रैक करें — डेटा सिर्फ़ आपके फ़ोन में रहता है।",
+        btn: "APK डाउनलोड करें",
+        meta: (sz) => `Android 8.0+ · ${sz} · फ़्री और ऑफ़लाइन`,
+        alt: "पुराना 32-bit फ़ोन है? अन्य फ़ाइल देखें",
+        how: "इंस्टॉल कैसे करें",
+        s1t: "APK डाउनलोड करें दबाएँ", s1d: "फ़ाइल सीधे फ़ोन के Downloads फ़ोल्डर में सेव होगी।",
+        s2t: "डाउनलोड हुई फ़ाइल खोलें", s2d: "पूछने पर ब्राउज़र से ऐप इंस्टॉल की अनुमति दें।",
+        s3t: "इंस्टॉल दबाएँ और शुरू करें", s3d: "आगे के अपडेट मेरा ऑटो → ऐप अपडेट से मिल जाएँगे।",
+        f1t: "असली मुनाफ़ा", f1d: "ईंधन, EMI, भाड़ा, परमिट और मरम्मत सब शामिल।",
+        f2t: "पर्ची और मीटर स्कैन", f2d: "फ़ोटो ऑफ़लाइन पढ़कर तुरंत हटा देता है।",
+        f3t: "100% सुरक्षित", f3d: "कोई लॉगिन या सर्वर नहीं। सारा डेटा फ़ोन में।",
+        f4t: "EN · हिन्दी · Hinglish", f4d: "एक टैप में भाषा बदलें।",
+        notesTitle: "नए अपडेट में क्या है",
+        footer: "ऑटोट्रैकर (Android) · ऑफ़िशियल डाउनलोड",
+      },
+      hg: {
+        headline: "Roz ka asli auto profit jaano.",
+        subtitle: "Sawari, CNG/fuel mileage, EMI ya bhada aur kharcha offline track karo — data sirf aapke phone me rehta hai.",
+        btn: "APK Download Karein",
+        meta: (sz) => `Android 8.0+ · ${sz} · Free & Offline`,
+        alt: "Purana 32-bit phone hai? Dusri file dekhein",
+        how: "Install kaise karein",
+        s1t: "APK Download button dabayein", s1d: "Seedha phone ke Downloads folder me save hoga.",
+        s2t: "Downloaded file kholein", s2d: "Pooche to browser ko app install allow karein.",
+        s3t: "Install dabayein & start karein", s3d: "Aage ke updates Mera Auto → App updates se milenge.",
+        f1t: "Asli Profit", f1d: "Fuel, EMI, bhada, permit aur repair sab count.",
+        f2t: "Slip & Meter Scan", f2d: "Photo offline padhke turant delete kar deta hai.",
+        f3t: "100% Private", f3d: "Koi login ya server nahi. Data phone me safe.",
+        f4t: "EN · हिन्दी · Hinglish", f4d: "Ek tap me bhasha badlein.",
+        notesTitle: "Is update me naya",
+        footer: "AutoTracker for Android · Official Download",
+      }
+    };
+
+    let currentLang = "en";
+    let currentSize = "13.7 MB";
+
+    function applyLang(lang) {
+      currentLang = lang;
+      const c = COPY[lang];
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+      document.getElementById("headline").textContent = c.headline;
+      document.getElementById("subtitle").textContent = c.subtitle;
+      document.getElementById("btn-label").textContent = c.btn;
+      document.getElementById("download-meta").textContent = c.meta(currentSize);
+      document.getElementById("alt-link").textContent = c.alt;
+      document.getElementById("how-title").textContent = c.how;
+      document.getElementById("s1-t").textContent = c.s1t;
+      document.getElementById("s1-d").textContent = c.s1d;
+      document.getElementById("s2-t").textContent = c.s2t;
+      document.getElementById("s2-d").textContent = c.s2d;
+      document.getElementById("s3-t").textContent = c.s3t;
+      document.getElementById("s3-d").textContent = c.s3d;
+      document.getElementById("f1-t").textContent = c.f1t;
+      document.getElementById("f1-d").textContent = c.f1d;
+      document.getElementById("f2-t").textContent = c.f2t;
+      document.getElementById("f2-d").textContent = c.f2d;
+      document.getElementById("f3-t").textContent = c.f3t;
+      document.getElementById("f3-d").textContent = c.f3d;
+      document.getElementById("f4-t").textContent = c.f4t;
+      document.getElementById("f4-d").textContent = c.f4d;
+      document.getElementById("notes-title").textContent = c.notesTitle;
+      document.getElementById("footer-note").textContent = c.footer;
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+
+    // Always pull the latest published APK automatically from GitHub Releases
+    fetch("https://api.github.com/repos/anshul1729-in/auto-tracker-releases/releases/latest")
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data || !Array.isArray(data.assets)) return;
+        const arm64 = data.assets.find(a => /arm64-v8a.*\.apk$/i.test(a.name));
+        const uni = data.assets.find(a => /universal.*\.apk$/i.test(a.name));
+        const v7a = data.assets.find(a => /armeabi-v7a.*\.apk$/i.test(a.name));
+        const picked = arm64 || uni || data.assets.find(a => /\.apk$/i.test(a.name));
+        if (picked) {
+          document.getElementById("download-btn").href = picked.browser_download_url;
+          currentSize = `${(picked.size / (1024 * 1024)).toFixed(1)} MB`;
+          document.getElementById("download-meta").textContent = COPY[currentLang].meta(currentSize);
+        }
+        if (v7a) {
+          document.getElementById("alt-link").href = v7a.browser_download_url;
+        }
+        if (data.tag_name) {
+          document.getElementById("version-badge").textContent = `Android · ${data.tag_name}`;
+        }
+        if (data.body && data.body.trim()) {
+          const clean = data.body.replace(/[*#>]/g, "").trim();
+          document.getElementById("release-notes").textContent = clean;
+          document.getElementById("notes-card").style.display = "block";
+        }
+      })
+      .catch(() => { /* fallback href remains ready */ });
+  </script>
+</body>
+</html>
